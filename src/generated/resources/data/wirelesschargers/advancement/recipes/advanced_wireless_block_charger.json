@@ -19,7 +19,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "wirelesschargers:advanced_wireless_block_charger"
+        "recipes": "wirelesschargers:advanced_wireless_block_charger"
       }
     },
     "recipe_condition": {
