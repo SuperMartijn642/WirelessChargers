@@ -1,6 +1,7 @@
 package com.supermartijn642.wirelesschargers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import com.supermartijn642.core.ClientUtils;
 import com.supermartijn642.core.block.BlockShape;
 import com.supermartijn642.core.render.CustomBlockEntityRenderer;
@@ -21,7 +22,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
-import org.joml.Quaternionf;
 
 import java.util.List;
 
@@ -66,7 +66,7 @@ public class ChargerRenderer implements CustomBlockEntityRenderer<ChargerBlockEn
         PoseStack poseStack = context.poseStack();
         poseStack.pushPose();
         poseStack.translate(0.5, 0.05 * Math.sin((state.renderingTickCount + context.partialTicks()) % 100 / 100d * 2 * Math.PI), 0.5);
-        poseStack.mulPose(new Quaternionf().setAngleAxis((state.renderingRotation + state.renderingRotationSpeed * context.partialTicks()) / 3, 0, 1, 0));
+        poseStack.rotate(Axis.YP, (state.renderingRotation + state.renderingRotationSpeed * context.partialTicks()) / 3);
         poseStack.translate(-0.5, 0, -0.5);
 
         ModelFeatureRenderer.CrumblingOverlay breakingOverlay = context.breakingOverlay();
@@ -94,7 +94,7 @@ public class ChargerRenderer implements CustomBlockEntityRenderer<ChargerBlockEn
         final BlockModelRenderState ringRenderState = new BlockModelRenderState();
         double ringOffset;
         int renderingTickCount;
-        double renderingRotation, renderingRotationSpeed;
+        float renderingRotation, renderingRotationSpeed;
         boolean shouldHighlightArea;
         BlockShape operatingArea;
         BlockPos pos;

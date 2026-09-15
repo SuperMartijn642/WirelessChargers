@@ -127,7 +127,7 @@ public class ChargerBlock extends BaseBlock implements EntityHoldingBlock, Simpl
     }
 
     @Override
-    public boolean canConnectRedstone(BlockState state, BlockGetter level, BlockPos pos, Direction direction){
+    protected boolean shouldRedstoneWireConnectTo(BlockState state, BlockGetter level, BlockPos pos, @Nullable Direction direction){
         return direction != Direction.UP;
     }
 
