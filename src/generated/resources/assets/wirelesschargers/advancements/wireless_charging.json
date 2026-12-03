@@ -16,23 +16,23 @@
     "hidden": false
   },
   "criteria": {
-    "has_block_charger": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "item": "wirelesschargers:basic_wireless_block_charger",
-            "data": 0
-          }
-        ]
-      }
-    },
     "has_player_charger": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
           {
             "item": "wirelesschargers:basic_wireless_player_charger",
+            "data": 0
+          }
+        ]
+      }
+    },
+    "has_block_charger": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "wirelesschargers:basic_wireless_block_charger",
             "data": 0
           }
         ]

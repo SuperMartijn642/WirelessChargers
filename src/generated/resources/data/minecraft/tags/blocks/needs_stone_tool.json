@@ -1,9 +1,21 @@
 {
   "replace": false,
   "values": [
-    "wirelesschargers:advanced_wireless_player_charger",
-    "wirelesschargers:basic_wireless_player_charger",
-    "wirelesschargers:advanced_wireless_block_charger",
-    "wirelesschargers:basic_wireless_block_charger"
+    {
+      "id": "wirelesschargers:basic_wireless_player_charger",
+      "required": true
+    },
+    {
+      "id": "wirelesschargers:advanced_wireless_player_charger",
+      "required": true
+    },
+    {
+      "id": "wirelesschargers:basic_wireless_block_charger",
+      "required": true
+    },
+    {
+      "id": "wirelesschargers:advanced_wireless_block_charger",
+      "required": true
+    }
   ]
 }
