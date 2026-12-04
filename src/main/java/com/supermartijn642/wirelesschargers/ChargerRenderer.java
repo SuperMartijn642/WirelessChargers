@@ -7,13 +7,13 @@ import com.supermartijn642.core.block.BlockShape;
 import com.supermartijn642.core.render.CustomBlockEntityRenderer;
 import com.supermartijn642.core.render.RenderUtils;
 import it.unimi.dsi.fastutil.ints.IntList;
-import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadEmitter;
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.BlockModelRenderState;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
@@ -22,6 +22,8 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
+
+import java.util.List;
 
 /**
  * Created 7/9/2021 by SuperMartijn642
@@ -43,8 +45,8 @@ public class ChargerRenderer implements CustomBlockEntityRenderer<ChargerBlockEn
         BlockStateModel ringModel = WirelessChargersClient.getRingModel(entity.type);
         long seed = blockState.getSeed(pos);
         RandomSource random = context.randomSource(seed);
-        QuadEmitter emitter = state.ringRenderState.setupMesh(IDENTITY_MATRIX, ringModel.hasMaterialFlag(level, pos, blockState, random, BakedQuad.FLAG_TRANSLUCENT));
-        ringModel.emitQuads(emitter, level, pos, blockState, random, _ -> false);
+        List<BlockStateModelPart> parts = state.ringRenderState.setupModel(IDENTITY_MATRIX, ringModel.hasMaterialFlag(BakedQuad.FLAG_TRANSLUCENT));
+        ringModel.collectParts(random, parts);
         IntList tintLayers = state.ringRenderState.tintLayers();
         for(BlockTintSource tintSource : ClientUtils.getMinecraft().getBlockColors().getTintSources(blockState))
             tintLayers.add(tintSource.colorInWorld(blockState, level, pos));
