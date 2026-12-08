@@ -2,35 +2,24 @@ package com.supermartijn642.wirelesschargers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import com.supermartijn642.core.ClientUtils;
 import com.supermartijn642.core.block.BlockShape;
 import com.supermartijn642.core.render.CustomBlockEntityRenderer;
 import com.supermartijn642.core.render.RenderUtils;
-import it.unimi.dsi.fastutil.ints.IntList;
-import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.BlockModelRenderState;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
-import org.joml.Matrix4f;
-import org.joml.Matrix4fc;
-
-import java.util.List;
 
 /**
  * Created 7/9/2021 by SuperMartijn642
  */
 public class ChargerRenderer implements CustomBlockEntityRenderer<ChargerBlockEntity,ChargerRenderer.State> {
-
-    private static final Matrix4fc IDENTITY_MATRIX = new Matrix4f();
 
     @Override
     public State createStateHolder(){
@@ -43,13 +32,7 @@ public class ChargerRenderer implements CustomBlockEntityRenderer<ChargerBlockEn
         BlockPos pos = entity.getBlockPos();
         BlockState blockState = entity.getBlockState();
         BlockStateModel ringModel = WirelessChargersClient.getRingModel(entity.type);
-        long seed = blockState.getSeed(pos);
-        RandomSource random = context.randomSource(seed);
-        List<BlockStateModelPart> parts = state.ringRenderState.setupModel(IDENTITY_MATRIX, ringModel.hasMaterialFlag(level, pos, blockState, BakedQuad.FLAG_TRANSLUCENT));
-        ringModel.collectParts(level, pos, blockState, random, parts);
-        IntList tintLayers = state.ringRenderState.tintLayers();
-        for(BlockTintSource tintSource : ClientUtils.getMinecraft().getBlockColors().getTintSources(blockState))
-            tintLayers.add(tintSource.colorInWorld(blockState, level, pos));
+        RenderUtils.setupBlockModel(state.ringRenderState, ringModel, level, pos, blockState, blockState.getSeed(pos));
         state.ringOffset = entity.type.modelType.ringYOffset;
         state.renderingTickCount = entity.renderingTickCount;
         state.renderingRotation = entity.renderingRotation;
