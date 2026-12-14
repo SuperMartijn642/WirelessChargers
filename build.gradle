@@ -8,11 +8,8 @@ dependencies {
     // Config library
     implementation "curse.maven:supermartijn642s-config-lib-438332:${config_library_file}"
 
-    // Curios, disabled until there is a Curios build for Minecraft 26.4 (the 26.3 build still uses the removed IItemHandlerModifiable)
-//    compileOnly "curse.maven:curios-api-309927:${curios_file}"
+    // Curios
+    compileOnly "curse.maven:curios-api-309927:${curios_file}"
     // Just Enough Items
 //    runtimeOnly "curse.maven:jei-238222:${just_enough_items_file}"
 }
-
-// Curios compat is disabled until there is a Curios build for Minecraft 26.4
-sourceSets.main.java.exclude "**/compat/curios/CuriosHandler.java"

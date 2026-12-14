@@ -1,5 +1,7 @@
 package com.supermartijn642.wirelesschargers.compat;
 
+import com.supermartijn642.core.CommonUtils;
+import com.supermartijn642.wirelesschargers.compat.curios.CuriosHandler;
 import com.supermartijn642.wirelesschargers.compat.curios.DummyCuriosHandler;
 import com.supermartijn642.wirelesschargers.compat.curios.ICuriosHandler;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
@@ -12,7 +14,6 @@ public class ModCompatibility {
     public static ICuriosHandler curios;
 
     public static void init(FMLCommonSetupEvent e){
-        // CuriosHandler is excluded from the build until there is a Curios build for Minecraft 26.4
-        curios = new DummyCuriosHandler();
+        curios = CommonUtils.isModLoaded("curios") ? new CuriosHandler() : new DummyCuriosHandler();
     }
 }
