@@ -342,7 +342,7 @@ public class ChargerBlockEntity extends BaseBlockEntity implements TickableBlock
     @Override
     public long insert(long amount, TransactionContext transaction){
         StoragePreconditions.notNegative(amount);
-        int received = (int)Math.min(amount, Math.min(this.type.capacity.get() - this.energy, this.type.transferRate.get() * 100));
+        int received = (int)Math.max(0, Math.min(amount, Math.min(this.type.capacity.get() - this.energy, this.type.transferRate.get() * 100)));
         if(received > 0){
             this.snapshotParticipant.updateSnapshots(transaction);
             this.energy += received;
