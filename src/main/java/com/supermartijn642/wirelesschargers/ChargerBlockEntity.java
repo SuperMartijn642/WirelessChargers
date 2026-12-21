@@ -8,6 +8,7 @@ import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.CompoundNBT;
 import net.minecraft.particles.RedstoneParticleData;
+import net.minecraft.state.properties.BlockStateProperties;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.Direction;
 import net.minecraft.util.math.AxisAlignedBB;
@@ -199,9 +200,10 @@ public class ChargerBlockEntity extends BaseBlockEntity implements TickableBlock
             }
 
             if(spawnParticles && this.level instanceof ServerWorld && this.level.getRandom().nextDouble() <= this.getEnergyFillPercentage()){
-                double x = this.worldPosition.getX() + 0.5 + this.level.getRandom().nextFloat() * 0.8 - 0.4;
-                double y = this.worldPosition.getY() + 0.7 + this.level.getRandom().nextFloat() * 0.8 - 0.4;
-                double z = this.worldPosition.getZ() + 0.5 + this.level.getRandom().nextFloat() * 0.8 - 0.4;
+                Direction facing = this.getBlockState().getValue(BlockStateProperties.FACING);
+                double x = this.worldPosition.getX() + 0.5 + facing.getStepX() * 0.2 + this.level.getRandom().nextFloat() * 0.8 - 0.4;
+                double y = this.worldPosition.getY() + 0.5 + facing.getStepY() * 0.2 + this.level.getRandom().nextFloat() * 0.8 - 0.4;
+                double z = this.worldPosition.getZ() + 0.5 + facing.getStepZ() * 0.2 + this.level.getRandom().nextFloat() * 0.8 - 0.4;
                 ((ServerWorld)this.level).sendParticles(RedstoneParticleData.REDSTONE, x, y, z, 1, 0, 0, 0, 0);
             }
         }
