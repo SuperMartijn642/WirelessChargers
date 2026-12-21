@@ -2,18 +2,21 @@ package com.supermartijn642.wirelesschargers;
 
 import com.supermartijn642.core.block.BaseBlockEntity;
 import com.supermartijn642.core.block.TickableBlockEntity;
+import com.supermartijn642.wirelesschargers.compat.ModCompatibility;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import net.neoforged.neoforge.transfer.TransferPreconditions;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
@@ -166,6 +169,30 @@ public class ChargerBlockEntity extends BaseBlockEntity implements TickableBlock
                 loop:
                 for(Player player : players){
                     int toTransfer = Math.min(this.energy, this.type.transferRate.get());
+                    // Check Curios/Baubles slots
+                    IItemHandlerModifiable handler = ModCompatibility.curios.getCuriosStacks(player);
+                    for(int i = 0; i < handler.getSlots(); i++){
+                        ItemStack stack = handler.getStackInSlot(i);
+                        if(stack.isEmpty())
+                            continue;
+                        EnergyHandler storage = ItemAccess.forStack(stack).getCapability(Capabilities.Energy.ITEM);
+                        if(storage != null){
+                            try(Transaction transaction = Transaction.openRoot()){
+                                int transferred = storage.insert(toTransfer, transaction);
+                                if(transferred > 0){
+                                    spawnParticles = true;
+                                    this.energy -= transferred;
+                                    this.dataChanged();
+                                    transaction.commit();
+                                    if(this.energy <= 0)
+                                        break loop;
+                                    toTransfer -= transferred;
+                                    if(toTransfer <= 0)
+                                        continue loop;
+                                }
+                            }
+                        }
+                    }
                     // Check player inventory
                     Inventory inventory = player.getInventory();
                     for(int i = 0; i < inventory.getContainerSize(); i++){
