@@ -74,4 +74,9 @@ public class ChargerRenderer implements CustomBlockEntityRenderer<ChargerBlockEn
             RenderUtils.renderBoxSides(poseStack, area, red, green, blue, alpha, true);
         }
     }
+
+    @Override
+    public boolean shouldRenderOffScreen(ChargerBlockEntity entity){
+        return true;
+    }
 }
