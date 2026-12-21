@@ -1,6 +1,7 @@
 package com.supermartijn642.wirelesschargers;
 
 import com.supermartijn642.core.block.BlockShape;
+import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ResourceLocation;
 
 /**
@@ -81,13 +82,13 @@ public class ChargerModelType {
 
     private static final ChargerModelType[] values = new ChargerModelType[]{BASIC_WIRELESS_BLOCK_CHARGER, ADVANCED_WIRELESS_BLOCK_CHARGER, BASIC_WIRELESS_PLAYER_CHARGER, ADVANCED_WIRELESS_PLAYER_CHARGER};
 
-    public final BlockShape collisionShape, outlineShape;
+    public final BlockShape[] collisionShapes, outlineShapes;
     public final ResourceLocation blockModel, ringModel;
     public final double ringYOffset;
 
     private ChargerModelType(BlockShape collisionShape, BlockShape outlineShape, String blockModel, String ringModel, double ringYOffset){
-        this.collisionShape = collisionShape;
-        this.outlineShape = outlineShape;
+        this.collisionShapes = createRotatedShapes(collisionShape);
+        this.outlineShapes = createRotatedShapes(outlineShape);
         this.blockModel = new ResourceLocation("wirelesschargers", blockModel);
         this.ringModel = new ResourceLocation("wirelesschargers", ringModel);
         this.ringYOffset = ringYOffset;
@@ -95,6 +96,19 @@ public class ChargerModelType {
 
     public static ChargerModelType[] values(){
         return values;
+    }
+
+    private static BlockShape[] createRotatedShapes(BlockShape up){
+        BlockShape[] shapes = new BlockShape[EnumFacing.values().length];
+        shapes[EnumFacing.UP.ordinal()] = up;
+        shapes[EnumFacing.DOWN.ordinal()] = up.flip(EnumFacing.Axis.Y);
+        BlockShape north = up.rotate(EnumFacing.Axis.X);
+        shapes[EnumFacing.NORTH.ordinal()] = north;
+        shapes[EnumFacing.SOUTH.ordinal()] = north.flip(EnumFacing.Axis.Z);
+        BlockShape east = north.rotate(EnumFacing.Axis.Y);
+        shapes[EnumFacing.EAST.ordinal()] = east;
+        shapes[EnumFacing.WEST.ordinal()] = east.flip(EnumFacing.Axis.X);
+        return shapes;
     }
 
 }

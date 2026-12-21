@@ -3,6 +3,7 @@ package com.supermartijn642.wirelesschargers;
 import com.supermartijn642.core.block.BaseBlockEntity;
 import com.supermartijn642.core.block.TickableBlockEntity;
 import com.supermartijn642.wirelesschargers.compat.ModCompatibility;
+import net.minecraft.block.BlockDirectional;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.item.ItemStack;
@@ -198,9 +199,10 @@ public class ChargerBlockEntity extends BaseBlockEntity implements TickableBlock
             }
 
             if(spawnParticles && this.world instanceof WorldServer && this.world.rand.nextDouble() <= this.getEnergyFillPercentage()){
-                double x = this.pos.getX() + 0.5 + this.world.rand.nextFloat() * 0.8 - 0.4;
-                double y = this.pos.getY() + 0.7 + this.world.rand.nextFloat() * 0.8 - 0.4;
-                double z = this.pos.getZ() + 0.5 + this.world.rand.nextFloat() * 0.8 - 0.4;
+                EnumFacing facing = this.world.getBlockState(this.pos).getValue(BlockDirectional.FACING);
+                double x = this.pos.getX() + 0.5 + facing.getFrontOffsetX() * 0.2 + this.world.rand.nextFloat() * 0.8 - 0.4;
+                double y = this.pos.getY() + 0.5 + facing.getFrontOffsetY() * 0.2 + this.world.rand.nextFloat() * 0.8 - 0.4;
+                double z = this.pos.getZ() + 0.5 + facing.getFrontOffsetZ() * 0.2 + this.world.rand.nextFloat() * 0.8 - 0.4;
                 ((WorldServer)this.world).spawnParticle(EnumParticleTypes.REDSTONE, x, y, z, 1, 0, 0, 0, 0d);
             }
         }

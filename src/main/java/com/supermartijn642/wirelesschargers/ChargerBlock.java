@@ -6,8 +6,10 @@ import com.supermartijn642.core.block.BaseBlock;
 import com.supermartijn642.core.block.BlockProperties;
 import com.supermartijn642.core.block.EntityHoldingBlock;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockDirectional;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockFaceShape;
+import net.minecraft.block.state.BlockStateContainer;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
@@ -17,6 +19,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
+import net.minecraft.util.Mirror;
+import net.minecraft.util.Rotation;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
@@ -40,22 +44,56 @@ public class ChargerBlock extends BaseBlock implements EntityHoldingBlock {
     public ChargerBlock(ChargerType type){
         super(true, BlockProperties.create(Material.IRON, EnumDyeColor.GRAY).destroyTime(2).explosionResistance(2));
         this.type = type;
+
+        this.setDefaultState(this.getDefaultState().withProperty(BlockDirectional.FACING, EnumFacing.UP));
+    }
+
+    @Override
+    protected BlockStateContainer createBlockState(){
+        return new BlockStateContainer(this, BlockDirectional.FACING);
+    }
+
+    @Override
+    public IBlockState getStateFromMeta(int meta){
+        // Up is meta 0 so existing chargers stay upright
+        return this.getDefaultState().withProperty(BlockDirectional.FACING, meta == 0 ? EnumFacing.UP : meta == 1 ? EnumFacing.DOWN : EnumFacing.getFront(meta));
+    }
+
+    @Override
+    public int getMetaFromState(IBlockState state){
+        EnumFacing facing = state.getValue(BlockDirectional.FACING);
+        return facing == EnumFacing.UP ? 0 : facing == EnumFacing.DOWN ? 1 : facing.getIndex();
+    }
+
+    @Override
+    public IBlockState getStateForPlacement(World world, BlockPos pos, EnumFacing facing, float hitX, float hitY, float hitZ, int meta, EntityLivingBase placer, EnumHand hand){
+        return this.getDefaultState().withProperty(BlockDirectional.FACING, facing);
+    }
+
+    @Override
+    public IBlockState withRotation(IBlockState state, Rotation rotation){
+        return state.withProperty(BlockDirectional.FACING, rotation.rotate(state.getValue(BlockDirectional.FACING)));
+    }
+
+    @Override
+    public IBlockState withMirror(IBlockState state, Mirror mirror){
+        return state.withRotation(mirror.toRotation(state.getValue(BlockDirectional.FACING)));
     }
 
     @Override
     public AxisAlignedBB getBoundingBox(IBlockState state, IBlockAccess world, BlockPos pos){
-        return this.type.modelType.outlineShape.simplify();
+        return this.type.modelType.outlineShapes[state.getValue(BlockDirectional.FACING).ordinal()].simplify();
     }
 
     @Nullable
     @Override
     public AxisAlignedBB getCollisionBoundingBox(IBlockState state, IBlockAccess world, BlockPos pos){
-        return this.type.modelType.collisionShape.simplify();
+        return this.type.modelType.collisionShapes[state.getValue(BlockDirectional.FACING).ordinal()].simplify();
     }
 
     @Override
     public void addCollisionBoxToList(IBlockState state, World worldIn, BlockPos pos, AxisAlignedBB entityBox, List<AxisAlignedBB> collidingBoxes, @Nullable Entity entityIn, boolean isActualState){
-        for(AxisAlignedBB box : this.type.modelType.collisionShape.toBoxes())
+        for(AxisAlignedBB box : this.type.modelType.collisionShapes[state.getValue(BlockDirectional.FACING).ordinal()].toBoxes())
             addCollisionBoxToList(pos, entityBox, collidingBoxes, box);
     }
 
@@ -115,7 +153,7 @@ public class ChargerBlock extends BaseBlock implements EntityHoldingBlock {
 
     @Override
     public boolean canConnectRedstone(IBlockState state, IBlockAccess world, BlockPos pos, @Nullable EnumFacing direction){
-        return direction != EnumFacing.UP;
+        return direction != state.getValue(BlockDirectional.FACING).getOpposite();
     }
 
     @Override
@@ -142,8 +180,9 @@ public class ChargerBlock extends BaseBlock implements EntityHoldingBlock {
 
     @Override
     public BlockFaceShape getBlockFaceShape(IBlockAccess worldIn, IBlockState state, BlockPos pos, EnumFacing face){
-        return face.getAxis() == EnumFacing.Axis.Y ?
-            face == EnumFacing.DOWN ? BlockFaceShape.SOLID : BlockFaceShape.UNDEFINED :
+        EnumFacing facing = state.getValue(BlockDirectional.FACING);
+        return face.getAxis() == facing.getAxis() ?
+            face == facing ? BlockFaceShape.UNDEFINED : BlockFaceShape.SOLID :
             BlockFaceShape.CENTER;
     }
 
