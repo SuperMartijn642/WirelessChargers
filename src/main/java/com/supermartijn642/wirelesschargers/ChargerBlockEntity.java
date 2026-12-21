@@ -116,7 +116,7 @@ public class ChargerBlockEntity extends BaseBlockEntity implements TickableBlock
                                 EnergyStorage storage = EnergyStorage.SIDED.find(this.level, entity.getBlockPos(), entity.getBlockState(), entity, direction);
                                 if(storage != null && storage.supportsInsertion()){
                                     try(Transaction transaction = Transaction.openOuter()){
-                                        transferred += (int)storage.insert(toTransfer, transaction);
+                                        transferred += (int)storage.insert(toTransfer - transferred, transaction);
                                         transaction.commit();
                                     }
                                     if(transferred >= toTransfer)
@@ -323,7 +323,7 @@ public class ChargerBlockEntity extends BaseBlockEntity implements TickableBlock
     }
 
     public int receiveEnergy(int maxReceive, boolean simulate){
-        int received = Math.min(maxReceive, Math.min(this.type.capacity.get() - this.energy, this.type.transferRate.get() * 100));
+        int received = Math.max(0, Math.min(maxReceive, Math.min(this.type.capacity.get() - this.energy, this.type.transferRate.get() * 100)));
         if(!simulate){
             this.energy += received;
             this.dataChanged();
