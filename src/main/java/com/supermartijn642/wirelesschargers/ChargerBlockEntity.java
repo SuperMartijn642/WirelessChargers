@@ -109,14 +109,15 @@ public class ChargerBlockEntity extends BaseBlockEntity implements TickableBlock
                 if(this.energy > 0 && this.redstoneMode.canOperate(this.isRedstonePowered)){
                     Set<BlockPos> toRemove = new HashSet<>();
                     for(Map.Entry<BlockPos,List<Direction>> entry : this.chargeableBlocks.entrySet()){
-                        BlockEntity entity = this.level.getBlockEntity(this.worldPosition.offset(entry.getKey()));
+                        BlockPos pos = this.worldPosition.offset(entry.getKey());
+                        BlockEntity entity = this.level.getBlockEntity(pos);
                         if(entity != null && !(entity instanceof ChargerBlockEntity)){
                             int toTransfer = Math.min(getMaxDelivered(this.energy, loss), this.type.transferRate.get());
                             if(toTransfer <= 0)
                                 break;
                             int transferred = 0;
                             for(Direction direction : entry.getValue()){
-                                IEnergyStorage storage = this.level.getCapability(Capabilities.EnergyStorage.BLOCK, entry.getKey(), null, entity, direction);
+                                IEnergyStorage storage = this.level.getCapability(Capabilities.EnergyStorage.BLOCK, pos, null, entity, direction);
                                 if(storage != null && storage.canReceive()){
                                     transferred += storage.receiveEnergy(toTransfer - transferred, false);
                                     if(transferred >= toTransfer)
@@ -255,8 +256,8 @@ public class ChargerBlockEntity extends BaseBlockEntity implements TickableBlock
         output.putBoolean("isRedstonePowered", this.isRedstonePowered);
         if(this.type.canChargeBlocks){
             output.putInt("blockSearchX", this.blockSearchX);
-            output.putInt("blockSearchY", this.blockSearchX);
-            output.putInt("blockSearchZ", this.blockSearchX);
+            output.putInt("blockSearchY", this.blockSearchY);
+            output.putInt("blockSearchZ", this.blockSearchZ);
             int[] arr = new int[this.chargeableBlocks.size() * 4];
             int index = 0;
             for(Map.Entry<BlockPos,List<Direction>> entry : this.chargeableBlocks.entrySet()){
