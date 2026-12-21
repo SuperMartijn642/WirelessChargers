@@ -13,13 +13,23 @@ import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import org.joml.Quaternionf;
 
 /**
  * Created 7/9/2021 by SuperMartijn642
  */
 public class ChargerRenderer implements CustomBlockEntityRenderer<ChargerBlockEntity,ChargerRenderer.State> {
+
+    private static final Quaternionf[] ROTATIONS = new Quaternionf[Direction.values().length];
+
+    static{
+        for(int i = 0; i < ROTATIONS.length; i++)
+            ROTATIONS[i] = Direction.values()[i].getRotation();
+    }
 
     @Override
     public State createStateHolder(){
@@ -33,6 +43,7 @@ public class ChargerRenderer implements CustomBlockEntityRenderer<ChargerBlockEn
         BlockState blockState = entity.getBlockState();
         BlockStateModel ringModel = WirelessChargersClient.getRingModel(entity.type);
         RenderUtils.setupBlockModel(state.ringRenderState, ringModel, level, pos, blockState, blockState.getSeed(pos));
+        state.facing = blockState.getValue(BlockStateProperties.FACING);
         state.ringOffset = entity.type.modelType.ringYOffset;
         state.renderingTickCount = entity.renderingTickCount;
         state.renderingRotation = entity.renderingRotation;
@@ -48,6 +59,7 @@ public class ChargerRenderer implements CustomBlockEntityRenderer<ChargerBlockEn
     public void submit(SubmitNodeCollector output, State state, RenderContext context){
         PoseStack poseStack = context.poseStack();
         poseStack.pushPose();
+        poseStack.rotateAround(ROTATIONS[state.facing.ordinal()], 0.5f, 0.5f, 0.5f);
         poseStack.translate(0.5, 0.05 * Math.sin((state.renderingTickCount + context.partialTicks()) % 100 / 100d * 2 * Math.PI), 0.5);
         poseStack.rotate(Axis.YP, (state.renderingRotation + state.renderingRotationSpeed * context.partialTicks()) / 3);
         poseStack.translate(-0.5, 0, -0.5);
@@ -75,6 +87,7 @@ public class ChargerRenderer implements CustomBlockEntityRenderer<ChargerBlockEn
 
     public static class State {
         final BlockModelRenderState ringRenderState = new BlockModelRenderState();
+        Direction facing;
         double ringOffset;
         int renderingTickCount;
         float renderingRotation, renderingRotationSpeed;
