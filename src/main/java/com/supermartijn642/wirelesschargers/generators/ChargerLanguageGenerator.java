@@ -22,6 +22,7 @@ public class ChargerLanguageGenerator extends LanguageGenerator {
         this.translation("wirelesschargers.charger.info.players", "Charges players' items in a %1$dx%1$dx%1$d area.");
         this.translation("wirelesschargers.charger.info.transfer_rate_blocks", "Charging rate: %d per block");
         this.translation("wirelesschargers.charger.info.transfer_rate_players", "Charging rate: %d per player");
+        this.translation("wirelesschargers.charger.info.energy_loss", "Energy loss: %s");
         this.translation("wirelesschargers.charger.info.stored_energy", "Energy stored: %1$d / %2$d");
         this.translation("wirelesschargers.charger.info.redstone_mode", "Redstone mode: %s");
 
