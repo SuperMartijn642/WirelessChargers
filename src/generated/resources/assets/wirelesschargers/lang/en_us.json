@@ -4,6 +4,7 @@
   "wirelesschargers.charger.info.players": "Charges players' items in a %1$dx%1$dx%1$d area.",
   "wirelesschargers.charger.info.transfer_rate_blocks": "Charging rate: %d per block",
   "wirelesschargers.charger.info.transfer_rate_players": "Charging rate: %d per player",
+  "wirelesschargers.charger.info.energy_loss": "Energy loss: %s",
   "wirelesschargers.charger.info.stored_energy": "Energy stored: %1$d / %2$d",
   "wirelesschargers.charger.info.redstone_mode": "Redstone mode: %s",
   "wirelesschargers.screen.stored_energy": "Energy stored: %1$d / %2$d",
