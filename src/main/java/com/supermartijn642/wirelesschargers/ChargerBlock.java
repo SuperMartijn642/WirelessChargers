@@ -91,6 +91,7 @@ public class ChargerBlock extends BaseBlock implements EntityHoldingBlock, Simpl
     @Override
     protected void appendItemInformation(ItemStack stack, Consumer<Component> info, boolean advanced){
         Component range = TextComponents.number(this.type.range.get() * 2 + 1).color(ChatFormatting.GOLD).get();
+        int loss = this.type.energyLoss.get();
 
         // blocks
         if(this.type.canChargeBlocks){
@@ -98,6 +99,8 @@ public class ChargerBlock extends BaseBlock implements EntityHoldingBlock, Simpl
 
             Component transferRate = TextComponents.string(EnergyFormat.formatEnergy(this.type.transferRate.get())).color(ChatFormatting.GOLD).string(" " + EnergyFormat.formatUnitPerTick()).color(ChatFormatting.GRAY).get();
             info.accept(TextComponents.translation("wirelesschargers.charger.info.transfer_rate_blocks", transferRate).color(ChatFormatting.GRAY).get());
+            if(loss > 0)
+                info.accept(TextComponents.translation("wirelesschargers.charger.info.energy_loss", TextComponents.string(loss + "%").color(ChatFormatting.GOLD).get()).color(ChatFormatting.GRAY).get());
         }
 
         // players
@@ -106,6 +109,8 @@ public class ChargerBlock extends BaseBlock implements EntityHoldingBlock, Simpl
 
             Component transferRate = TextComponents.string(EnergyFormat.formatEnergy(this.type.transferRate.get())).color(ChatFormatting.GOLD).string(" " + EnergyFormat.formatUnitPerTick()).color(ChatFormatting.GRAY).get();
             info.accept(TextComponents.translation("wirelesschargers.charger.info.transfer_rate_players", transferRate).color(ChatFormatting.GRAY).get());
+            if(loss > 0)
+                info.accept(TextComponents.translation("wirelesschargers.charger.info.energy_loss", TextComponents.string(loss + "%").color(ChatFormatting.GOLD).get()).color(ChatFormatting.GRAY).get());
         }
 
         // stored energy
