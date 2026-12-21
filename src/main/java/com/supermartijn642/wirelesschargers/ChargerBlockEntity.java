@@ -279,8 +279,8 @@ public class ChargerBlockEntity extends BaseBlockEntity implements TickableBlock
         output.putBoolean("isRedstonePowered", this.isRedstonePowered);
         if(this.type.canChargeBlocks){
             output.putInt("blockSearchX", this.blockSearchX);
-            output.putInt("blockSearchY", this.blockSearchX);
-            output.putInt("blockSearchZ", this.blockSearchX);
+            output.putInt("blockSearchY", this.blockSearchY);
+            output.putInt("blockSearchZ", this.blockSearchZ);
             int[] arr = new int[this.chargeableBlocks.size() * 4];
             int index = 0;
             for(Map.Entry<BlockPos,List<Direction>> entry : this.chargeableBlocks.entrySet()){
