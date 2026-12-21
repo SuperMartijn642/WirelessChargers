@@ -10,6 +10,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockFaceShape;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.EnumDyeColor;
 import net.minecraft.item.ItemStack;
@@ -122,6 +123,16 @@ public class ChargerBlock extends BaseBlock implements EntityHoldingBlock {
         TileEntity entity = world.getTileEntity(pos);
         if(entity instanceof ChargerBlockEntity)
             ((ChargerBlockEntity)entity).setRedstonePowered(world.isBlockPowered(pos));
+    }
+
+    @Override
+    public void onBlockPlacedBy(World world, BlockPos pos, IBlockState state, EntityLivingBase placer, ItemStack stack){
+        super.onBlockPlacedBy(world, pos, state, placer, stack);
+        if(!world.isRemote){
+            TileEntity entity = world.getTileEntity(pos);
+            if(entity instanceof ChargerBlockEntity)
+                ((ChargerBlockEntity)entity).setRedstonePowered(world.isBlockPowered(pos));
+        }
     }
 
     @Override
