@@ -7,6 +7,8 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import org.joml.Quaternionf;
 
@@ -17,11 +19,19 @@ import java.util.Random;
  */
 public class ChargerRenderer implements CustomBlockEntityRenderer<ChargerBlockEntity> {
 
+    private static final Quaternionf[] ROTATIONS = new Quaternionf[Direction.values().length];
+
+    static{
+        for(int i = 0; i < ROTATIONS.length; i++)
+            ROTATIONS[i] = Direction.values()[i].getRotation();
+    }
+
     @Override
     public void render(ChargerBlockEntity entity, float partialTicks, PoseStack poseStack, MultiBufferSource bufferSource, int combinedLight, int combinedOverlay){
         BlockStateModel model = WirelessChargersClient.getRingModel(entity.type);
 
         poseStack.pushPose();
+        poseStack.rotateAround(ROTATIONS[entity.getBlockState().getValue(BlockStateProperties.FACING).ordinal()], 0.5f, 0.5f, 0.5f);
         poseStack.translate(0.5, 0.05 * Math.sin((entity.renderingTickCount + partialTicks) % 100 / 100d * 2 * Math.PI), 0.5);
         poseStack.mulPose(new Quaternionf().setAngleAxis((entity.renderingRotation + entity.renderingRotationSpeed * partialTicks) / 3, 0, 1, 0));
         poseStack.translate(-0.5, 0, -0.5);
