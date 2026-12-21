@@ -65,6 +65,7 @@ public class ChargerBlockEntity extends BaseBlockEntity implements TickableBlock
             this.renderingRotationSpeed = Math.min(this.renderingRotationSpeed + 0.02f, this.getEnergyFillPercentage());
             this.renderingRotation += this.renderingRotationSpeed;
         }else{
+            int loss = this.type.energyLoss.get();
             boolean spawnParticles = false;
             if(this.type.canChargeBlocks){
                 List<EnumFacing> chargeableDirections = new ArrayList<>(CAPABILITY_DIRECTIONS.size());
@@ -111,7 +112,9 @@ public class ChargerBlockEntity extends BaseBlockEntity implements TickableBlock
                     for(Map.Entry<BlockPos,List<EnumFacing>> entry : this.chargeableBlocks.entrySet()){
                         TileEntity entity = this.world.getTileEntity(this.pos.add(entry.getKey()));
                         if(entity != null && !(entity instanceof ChargerBlockEntity)){
-                            final int toTransfer = Math.min(this.energy, this.type.transferRate.get());
+                            int toTransfer = Math.min(getMaxDelivered(this.energy, loss), this.type.transferRate.get());
+                            if(toTransfer <= 0)
+                                break;
                             int transferred = 0;
                             for(EnumFacing direction : entry.getValue()){
                                 IEnergyStorage storage = entity.getCapability(CapabilityEnergy.ENERGY, direction);
@@ -126,7 +129,7 @@ public class ChargerBlockEntity extends BaseBlockEntity implements TickableBlock
                             }
                             if(transferred > 0){
                                 spawnParticles = true;
-                                this.energy -= transferred;
+                                this.energy -= getEnergyCost(transferred, loss);
                                 this.dataChanged();
                                 if(this.energy <= 0)
                                     break;
@@ -143,7 +146,9 @@ public class ChargerBlockEntity extends BaseBlockEntity implements TickableBlock
                 List<EntityPlayer> players = this.world.getEntitiesWithinAABB(EntityPlayer.class, this.getOperatingArea());
                 loop:
                 for(EntityPlayer player : players){
-                    int toTransfer = Math.min(this.energy, this.type.transferRate.get());
+                    int toTransfer = Math.min(getMaxDelivered(this.energy, loss), this.type.transferRate.get());
+                    if(toTransfer <= 0)
+                        break;
                     // Check Curios/Baubles slots
                     IItemHandlerModifiable handler = ModCompatibility.baubles.getCuriosStacks(player);
                     for(int i = 0; i < handler.getSlots(); i++){
@@ -156,11 +161,11 @@ public class ChargerBlockEntity extends BaseBlockEntity implements TickableBlock
                                 if(transferred > 0){
                                     handler.setStackInSlot(i, stack);
                                     spawnParticles = true;
-                                    this.energy -= transferred;
+                                    this.energy -= getEnergyCost(transferred, loss);
                                     this.dataChanged();
                                     if(this.energy <= 0)
                                         break loop;
-                                    toTransfer -= transferred;
+                                    toTransfer = Math.min(toTransfer - transferred, getMaxDelivered(this.energy, loss));
                                     if(toTransfer <= 0)
                                         continue loop;
                                 }
@@ -178,11 +183,11 @@ public class ChargerBlockEntity extends BaseBlockEntity implements TickableBlock
                                 if(transferred > 0){
                                     inventory.setInventorySlotContents(i, stack);
                                     spawnParticles = true;
-                                    this.energy -= transferred;
+                                    this.energy -= getEnergyCost(transferred, loss);
                                     this.dataChanged();
                                     if(this.energy <= 0)
                                         break loop;
-                                    toTransfer -= transferred;
+                                    toTransfer = Math.min(toTransfer - transferred, getMaxDelivered(this.energy, loss));
                                     if(toTransfer <= 0)
                                         continue loop;
                                 }
@@ -199,6 +204,14 @@ public class ChargerBlockEntity extends BaseBlockEntity implements TickableBlock
                 ((WorldServer)this.world).spawnParticle(EnumParticleTypes.REDSTONE, x, y, z, 1, 0, 0, 0, 0d);
             }
         }
+    }
+
+    private static int getMaxDelivered(int energy, int loss){
+        return loss == 0 ? energy : (int)((long)energy * (100 - loss) / 100);
+    }
+
+    private static int getEnergyCost(int delivered, int loss){
+        return loss == 0 ? delivered : (int)(((long)delivered * 100 + 99 - loss) / (100 - loss));
     }
 
     public float getEnergyFillPercentage(){
