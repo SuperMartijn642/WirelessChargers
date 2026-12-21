@@ -1,30 +1,30 @@
 {
   "variants": {
-    "facing=north": {
+    "facing=down": {
       "model": "wirelesschargers:block/basic_wireless_charger",
-      "x": 90
+      "x": 180
     },
     "facing=east": {
       "model": "wirelesschargers:block/basic_wireless_charger",
       "x": 90,
       "y": 90
     },
+    "facing=north": {
+      "model": "wirelesschargers:block/basic_wireless_charger",
+      "x": 90
+    },
     "facing=south": {
       "model": "wirelesschargers:block/basic_wireless_charger",
       "x": 90,
       "y": 180
     },
+    "facing=up": {
+      "model": "wirelesschargers:block/basic_wireless_charger"
+    },
     "facing=west": {
       "model": "wirelesschargers:block/basic_wireless_charger",
       "x": 90,
       "y": 270
-    },
-    "facing=up": {
-      "model": "wirelesschargers:block/basic_wireless_charger"
-    },
-    "facing=down": {
-      "model": "wirelesschargers:block/basic_wireless_charger",
-      "x": 180
     }
   }
 }
