@@ -12,6 +12,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.client.model.data.ModelData;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 
 import java.util.Random;
@@ -70,5 +71,15 @@ public class ChargerRenderer implements CustomBlockEntityRenderer<ChargerBlockEn
             RenderUtils.renderBox(poseStack, area, red, green, blue, true);
             RenderUtils.renderBoxSides(poseStack, area, red, green, blue, alpha, true);
         }
+    }
+
+    @Override
+    public boolean shouldRenderOffScreen(ChargerBlockEntity entity){
+        return true;
+    }
+
+    @Override
+    public @Nullable AABB getRenderBoundingBox(ChargerBlockEntity entity){
+        return entity.isAreaHighlighted() ? entity.getOperatingArea() : null;
     }
 }
