@@ -1,6 +1,7 @@
 package com.supermartijn642.wirelesschargers;
 
 import com.supermartijn642.core.block.BlockShape;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 
 /**
@@ -81,13 +82,13 @@ public class ChargerModelType {
 
     private static final ChargerModelType[] values = new ChargerModelType[]{BASIC_WIRELESS_BLOCK_CHARGER, ADVANCED_WIRELESS_BLOCK_CHARGER, BASIC_WIRELESS_PLAYER_CHARGER, ADVANCED_WIRELESS_PLAYER_CHARGER};
 
-    public final BlockShape collisionShape, outlineShape;
+    public final BlockShape[] collisionShapes, outlineShapes;
     public final ResourceLocation blockModel, ringModel;
     public final double ringYOffset;
 
     private ChargerModelType(BlockShape collisionShape, BlockShape outlineShape, String blockModel, String ringModel, double ringYOffset){
-        this.collisionShape = collisionShape;
-        this.outlineShape = outlineShape;
+        this.collisionShapes = createRotatedShapes(collisionShape);
+        this.outlineShapes = createRotatedShapes(outlineShape);
         this.blockModel = ResourceLocation.fromNamespaceAndPath("wirelesschargers", blockModel);
         this.ringModel = ResourceLocation.fromNamespaceAndPath("wirelesschargers", ringModel);
         this.ringYOffset = ringYOffset;
@@ -95,6 +96,19 @@ public class ChargerModelType {
 
     public static ChargerModelType[] values(){
         return values;
+    }
+
+    private static BlockShape[] createRotatedShapes(BlockShape up){
+        BlockShape[] shapes = new BlockShape[Direction.values().length];
+        shapes[Direction.UP.ordinal()] = up;
+        shapes[Direction.DOWN.ordinal()] = up.flip(Direction.Axis.Y);
+        BlockShape north = up.rotate(Direction.Axis.X);
+        shapes[Direction.NORTH.ordinal()] = north;
+        shapes[Direction.SOUTH.ordinal()] = north.flip(Direction.Axis.Z);
+        BlockShape east = north.rotate(Direction.Axis.Y);
+        shapes[Direction.EAST.ordinal()] = east;
+        shapes[Direction.WEST.ordinal()] = east.flip(Direction.Axis.X);
+        return shapes;
     }
 
 }
