@@ -80,6 +80,11 @@ public class ChargerRenderer implements CustomBlockEntityRenderer<ChargerBlockEn
         }
     }
 
+    @Override
+    public boolean shouldRenderOffScreen(){
+        return true;
+    }
+
     public static class State {
         BlockStateModel ringModel;
         Direction facing;
