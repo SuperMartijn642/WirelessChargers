@@ -68,6 +68,7 @@ public class ChargerBlockEntity extends BaseBlockEntity implements TickableBlock
             this.renderingRotationSpeed = Math.min(this.renderingRotationSpeed + 0.02f, this.getEnergyFillPercentage());
             this.renderingRotation += this.renderingRotationSpeed;
         }else{
+            int loss = this.type.energyLoss.get();
             boolean spawnParticles = false;
             if(this.type.canChargeBlocks){
                 List<Direction> chargeableDirections = new ArrayList<>(CAPABILITY_DIRECTIONS.size());
@@ -115,7 +116,9 @@ public class ChargerBlockEntity extends BaseBlockEntity implements TickableBlock
                     for(Map.Entry<BlockPos,List<Direction>> entry : this.chargeableBlocks.entrySet()){
                         BlockEntity entity = this.level.getBlockEntity(this.worldPosition.offset(entry.getKey()));
                         if(entity != null && !(entity instanceof ChargerBlockEntity)){
-                            final int toTransfer = Math.min(this.energy, this.type.transferRate.get());
+                            int toTransfer = Math.min(getMaxDelivered(this.energy, loss), this.type.transferRate.get());
+                            if(toTransfer <= 0)
+                                break;
                             int transferred = 0;
                             for(Direction direction : entry.getValue()){
                                 //noinspection removal
@@ -131,7 +134,7 @@ public class ChargerBlockEntity extends BaseBlockEntity implements TickableBlock
                             }
                             if(transferred > 0){
                                 spawnParticles = true;
-                                this.energy -= transferred;
+                                this.energy -= getEnergyCost(transferred, loss);
                                 this.dataChanged();
                                 if(this.energy <= 0)
                                     break;
@@ -148,7 +151,9 @@ public class ChargerBlockEntity extends BaseBlockEntity implements TickableBlock
                 List<Player> players = this.level.getEntitiesOfClass(Player.class, this.getOperatingArea());
                 loop:
                 for(Player player : players){
-                    int toTransfer = Math.min(this.energy, this.type.transferRate.get());
+                    int toTransfer = Math.min(getMaxDelivered(this.energy, loss), this.type.transferRate.get());
+                    if(toTransfer <= 0)
+                        break;
                     // Check Curios/Baubles slots
                     IItemHandlerModifiable handler = ModCompatibility.curios.getCuriosStacks(player);
                     for(int i = 0; i < handler.getSlots(); i++){
@@ -160,11 +165,11 @@ public class ChargerBlockEntity extends BaseBlockEntity implements TickableBlock
                             if(transferred > 0){
                                 handler.setStackInSlot(i, stack);
                                 spawnParticles = true;
-                                this.energy -= transferred;
+                                this.energy -= getEnergyCost(transferred, loss);
                                 this.dataChanged();
                                 if(this.energy <= 0)
                                     break loop;
-                                toTransfer -= transferred;
+                                toTransfer = Math.min(toTransfer - transferred, getMaxDelivered(this.energy, loss));
                                 if(toTransfer <= 0)
                                     continue loop;
                             }
@@ -181,11 +186,11 @@ public class ChargerBlockEntity extends BaseBlockEntity implements TickableBlock
                             if(transferred > 0){
                                 inventory.setItem(i, stack);
                                 spawnParticles = true;
-                                this.energy -= transferred;
+                                this.energy -= getEnergyCost(transferred, loss);
                                 this.dataChanged();
                                 if(this.energy <= 0)
                                     break loop;
-                                toTransfer -= transferred;
+                                toTransfer = Math.min(toTransfer - transferred, getMaxDelivered(this.energy, loss));
                                 if(toTransfer <= 0)
                                     continue loop;
                             }
@@ -201,6 +206,14 @@ public class ChargerBlockEntity extends BaseBlockEntity implements TickableBlock
                 ((ServerLevel)this.level).sendParticles(DustParticleOptions.REDSTONE, x, y, z, 1, 0, 0, 0, 0);
             }
         }
+    }
+
+    private static int getMaxDelivered(int energy, int loss){
+        return loss == 0 ? energy : (int)((long)energy * (100 - loss) / 100);
+    }
+
+    private static int getEnergyCost(int delivered, int loss){
+        return loss == 0 ? delivered : (int)(((long)delivered * 100 + 99 - loss) / (100 - loss));
     }
 
     public float getEnergyFillPercentage(){
