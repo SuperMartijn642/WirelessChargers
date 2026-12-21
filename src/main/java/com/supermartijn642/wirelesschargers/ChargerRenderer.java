@@ -8,7 +8,9 @@ import com.supermartijn642.core.render.RenderUtils;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.client.model.data.ModelData;
 
@@ -19,11 +21,21 @@ import java.util.Random;
  */
 public class ChargerRenderer implements CustomBlockEntityRenderer<ChargerBlockEntity> {
 
+    private static final Quaternion[] ROTATIONS = new Quaternion[Direction.values().length];
+
+    static{
+        for(int i = 0; i < ROTATIONS.length; i++)
+            ROTATIONS[i] = Direction.values()[i].getRotation();
+    }
+
     @Override
     public void render(ChargerBlockEntity entity, float partialTicks, PoseStack poseStack, MultiBufferSource bufferSource, int combinedLight, int combinedOverlay){
         BakedModel model = ClientUtils.getMinecraft().getModelManager().getModel(entity.type.modelType.ringModel);
 
         poseStack.pushPose();
+        poseStack.translate(0.5, 0.5, 0.5);
+        poseStack.mulPose(ROTATIONS[entity.getBlockState().getValue(BlockStateProperties.FACING).ordinal()]);
+        poseStack.translate(-0.5, -0.5, -0.5);
         poseStack.translate(0.5, 0.05 * Math.sin((entity.renderingTickCount + partialTicks) % 100 / 100d * 2 * Math.PI), 0.5);
         poseStack.mulPose(new Quaternion(0, (entity.renderingRotation + entity.renderingRotationSpeed * partialTicks) / 3, 0, false));
         poseStack.translate(-0.5, 0, -0.5);
