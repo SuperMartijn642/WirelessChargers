@@ -12,6 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 
 import java.util.Random;
@@ -78,6 +79,16 @@ public class ChargerRenderer implements CustomBlockEntityRenderer<ChargerBlockEn
             RenderUtils.renderBox(poseStack, state.operatingArea, red, green, blue, true);
             RenderUtils.renderBoxSides(poseStack, state.operatingArea, red, green, blue, alpha, true);
         }
+    }
+
+    @Override
+    public boolean shouldRenderOffScreen(){
+        return true;
+    }
+
+    @Override
+    public @Nullable AABB getRenderBoundingBox(ChargerBlockEntity entity){
+        return entity.isAreaHighlighted() ? entity.getOperatingArea() : null;
     }
 
     public static class State {
