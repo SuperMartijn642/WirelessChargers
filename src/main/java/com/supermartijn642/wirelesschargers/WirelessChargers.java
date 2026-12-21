@@ -1,5 +1,6 @@
 package com.supermartijn642.wirelesschargers;
 
+import com.supermartijn642.core.CommonUtils;
 import com.supermartijn642.core.item.CreativeItemGroup;
 import com.supermartijn642.core.network.PacketChannel;
 import com.supermartijn642.core.registry.GeneratorRegistrationHandler;
@@ -8,8 +9,6 @@ import com.supermartijn642.wirelesschargers.compat.ModCompatibility;
 import com.supermartijn642.wirelesschargers.generators.*;
 import com.supermartijn642.wirelesschargers.packets.CycleRedstoneModePacket;
 import com.supermartijn642.wirelesschargers.packets.ToggleHighlightAreaPacket;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
@@ -29,7 +28,8 @@ public class WirelessChargers {
         FMLJavaModLoadingContext.get().getModEventBus().addListener(ModCompatibility::init);
 
         register();
-        DistExecutor.safeRunWhenOn(Dist.CLIENT, () -> WirelessChargersClient::register);
+        if(CommonUtils.getEnvironmentSide().isClient())
+            WirelessChargersClient.register();
         registerGenerators();
     }
 
