@@ -233,8 +233,8 @@ public class ChargerBlockEntity extends BaseBlockEntity implements TickableBlock
         compound.putBoolean("isRedstonePowered", this.isRedstonePowered);
         if(this.type.canChargeBlocks){
             compound.putInt("blockSearchX", this.blockSearchX);
-            compound.putInt("blockSearchY", this.blockSearchX);
-            compound.putInt("blockSearchZ", this.blockSearchX);
+            compound.putInt("blockSearchY", this.blockSearchY);
+            compound.putInt("blockSearchZ", this.blockSearchZ);
             int[] arr = new int[this.chargeableBlocks.size() * 4];
             int index = 0;
             for(Map.Entry<BlockPos,List<Direction>> entry : this.chargeableBlocks.entrySet()){
@@ -336,6 +336,12 @@ public class ChargerBlockEntity extends BaseBlockEntity implements TickableBlock
     @Override
     public boolean canReceive(){
         return true;
+    }
+
+    @Override
+    public void invalidateCaps(){
+        super.invalidateCaps();
+        this.capability.invalidate();
     }
 
     @Override
