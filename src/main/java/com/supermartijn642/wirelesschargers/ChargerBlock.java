@@ -20,9 +20,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SimpleWaterloggedBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -50,24 +48,34 @@ public class ChargerBlock extends BaseBlock implements EntityHoldingBlock, Simpl
         super(true, BlockProperties.create().mapColor(MapColor.COLOR_GRAY).sound(SoundType.METAL).destroyTime(2).explosionResistance(2));
         this.type = type;
 
-        this.registerDefaultState(this.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, false));
+        this.registerDefaultState(this.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.UP).setValue(BlockStateProperties.WATERLOGGED, false));
     }
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context){
-        return this.type.modelType.outlineShape.getUnderlying();
+        return this.type.modelType.outlineShapes[state.getValue(BlockStateProperties.FACING).ordinal()].getUnderlying();
     }
 
     @Override
-    public VoxelShape getCollisionShape(BlockState p_220071_1_, BlockGetter p_220071_2_, BlockPos p_220071_3_, CollisionContext p_220071_4_){
-        return this.type.modelType.collisionShape.getUnderlying();
+    public VoxelShape getCollisionShape(BlockState state, BlockGetter p_220071_2_, BlockPos p_220071_3_, CollisionContext p_220071_4_){
+        return this.type.modelType.collisionShapes[state.getValue(BlockStateProperties.FACING).ordinal()].getUnderlying();
     }
 
     @Nullable
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context){
         FluidState fluid = context.getLevel().getFluidState(context.getClickedPos());
-        return this.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, fluid.getType() == Fluids.WATER);
+        return this.defaultBlockState().setValue(BlockStateProperties.FACING, context.getClickedFace()).setValue(BlockStateProperties.WATERLOGGED, fluid.getType() == Fluids.WATER);
+    }
+
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rotation){
+        return state.setValue(BlockStateProperties.FACING, rotation.rotate(state.getValue(BlockStateProperties.FACING)));
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, Mirror mirror){
+        return state.rotate(mirror.getRotation(state.getValue(BlockStateProperties.FACING)));
     }
 
     @Override
@@ -99,7 +107,7 @@ public class ChargerBlock extends BaseBlock implements EntityHoldingBlock, Simpl
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> builder){
-        builder.add(BlockStateProperties.WATERLOGGED);
+        builder.add(BlockStateProperties.FACING, BlockStateProperties.WATERLOGGED);
     }
 
     @Override
@@ -154,7 +162,7 @@ public class ChargerBlock extends BaseBlock implements EntityHoldingBlock, Simpl
 
     @Override
     public boolean canConnectRedstone(BlockState state, BlockGetter level, BlockPos pos, Direction direction){
-        return direction != Direction.UP;
+        return direction != state.getValue(BlockStateProperties.FACING).getOpposite();
     }
 
     @Override
