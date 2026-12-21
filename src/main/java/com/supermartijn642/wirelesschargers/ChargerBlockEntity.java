@@ -256,8 +256,8 @@ public class ChargerBlockEntity extends BaseBlockEntity implements TickableBlock
         compound.setBoolean("isRedstonePowered", this.isRedstonePowered);
         if(this.type.canChargeBlocks){
             compound.setInteger("blockSearchX", this.blockSearchX);
-            compound.setInteger("blockSearchY", this.blockSearchX);
-            compound.setInteger("blockSearchZ", this.blockSearchX);
+            compound.setInteger("blockSearchY", this.blockSearchY);
+            compound.setInteger("blockSearchZ", this.blockSearchZ);
             int[] arr = new int[this.chargeableBlocks.size() * 4];
             int index = 0;
             for(Map.Entry<BlockPos,List<EnumFacing>> entry : this.chargeableBlocks.entrySet()){
