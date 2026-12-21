@@ -1,4 +1,4 @@
-// 26.3	2026-12-18T19:13:58.856323	Core Lib Generators
+// 26.3	2026-12-21T14:55:23.5035971	Core Lib Generators
 6f0c17da51b898931b54409ca979ae1aeba6a72f assets/minecraft/atlases/gui.json
 3b8ed743f66d4f483edb939159ce1e08dd7a3fd7 assets/wirelesschargers/blockstates/advanced_wireless_block_charger.json
 3b8ed743f66d4f483edb939159ce1e08dd7a3fd7 assets/wirelesschargers/blockstates/advanced_wireless_player_charger.json
@@ -8,7 +8,7 @@
 3702d61ca6765b9d1b4002818a6899da11cdf23f assets/wirelesschargers/items/advanced_wireless_player_charger.json
 c72014c47bb63ece8dbc40cad6b3f2cd41bf6bb5 assets/wirelesschargers/items/basic_wireless_block_charger.json
 42f4496a524b7f4a4b821cd4e4982b2570d55ead assets/wirelesschargers/items/basic_wireless_player_charger.json
-811921bca425ed4ab9f47b6010ad9d2d50f250d0 assets/wirelesschargers/lang/en_us.json
+d00ddb45abe5d6e9e5ac2ff2bb54f0c5403682a0 assets/wirelesschargers/lang/en_us.json
 8299a917bf76209ea5712852bd62721070ed525e data/minecraft/tags/block/mineable/pickaxe.json
 8299a917bf76209ea5712852bd62721070ed525e data/minecraft/tags/block/needs_stone_tool.json
 49865278125bb17ead9a13fbc74e468c6c4bff56 data/wirelesschargers/advancement/no_more_batteries.json
